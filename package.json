@@ -1,0 +1,159 @@
+{
+  "name": "bob-auto-approve",
+  "version": "0.1.0",
+  "description": "Auto-approve IBM Bob tool calls by mode (Read-only, Non-destructive, Everything) with allow and block lists",
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "tsc -p . && node --test out/test/*.test.js",
+    "vscode:prepublish": "tsc -p .",
+    "vscode:uninstall": "node ./out/src/uninstall.js",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/vscode": "1.100",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.9.3"
+  },
+  "displayName": "Bob Auto-Approve",
+  "private": true,
+  "publisher": "kunalgola",
+  "main": "./out/src/extension.js",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "bobAutoApprove.selectMode",
+        "title": "Select Mode",
+        "category": "Bob Auto-Approve"
+      },
+      {
+        "command": "bobAutoApprove.toggle",
+        "title": "Turn On or Off",
+        "category": "Bob Auto-Approve"
+      },
+      {
+        "command": "bobAutoApprove.addToAllowList",
+        "title": "Add to Allow List",
+        "category": "Bob Auto-Approve"
+      },
+      {
+        "command": "bobAutoApprove.addToBlockList",
+        "title": "Add to Block List",
+        "category": "Bob Auto-Approve"
+      },
+      {
+        "command": "bobAutoApprove.editLists",
+        "title": "Edit Allow and Block Lists",
+        "category": "Bob Auto-Approve"
+      },
+      {
+        "command": "bobAutoApprove.testCommand",
+        "title": "Test a Command",
+        "category": "Bob Auto-Approve"
+      },
+      {
+        "command": "bobAutoApprove.showActivity",
+        "title": "Show Activity Log",
+        "category": "Bob Auto-Approve"
+      },
+      {
+        "command": "bobAutoApprove.uninstall",
+        "title": "Remove from Bob",
+        "category": "Bob Auto-Approve"
+      }
+    ],
+    "configuration": {
+      "title": "Bob Auto-Approve",
+      "properties": {
+        "bobAutoApprove.enabled": {
+          "type": "boolean",
+          "default": true,
+          "order": 0,
+          "description": "Answer Bob's approval prompts automatically. When off, the hooks are removed and Bob behaves as usual."
+        },
+        "bobAutoApprove.mode": {
+          "type": "string",
+          "default": "nonDestructive",
+          "order": 1,
+          "enum": [
+            "readOnly",
+            "nonDestructive",
+            "everything"
+          ],
+          "enumItemLabels": [
+            "Read-only",
+            "Non-destructive",
+            "Everything"
+          ],
+          "enumDescriptions": [
+            "Auto-approve read-only tools and commands, inside or outside the workspace.",
+            "Auto-approve reads, edits and commands that do not delete or remove anything.",
+            "Auto-approve everything except the block list. Also turns off Bob's AI command check (see Bob Security Check)."
+          ],
+          "description": "Which actions Bob may take without asking."
+        },
+        "bobAutoApprove.allowList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "order": 2,
+          "markdownDescription": "Always auto-approve these, in any mode. Entries can be a command prefix (`git push`), a wildcard (`docker rm *`), a regex (`/^rm -rf \\/tmp\\//`), or a tool (`tool:mcp__github__*`). The block list still wins."
+        },
+        "bobAutoApprove.blockList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "order": 3,
+          "markdownDescription": "Always refuse these, in any mode, even if Bob's own allow list or this extension's allow list would approve them. Same pattern syntax as the allow list."
+        },
+        "bobAutoApprove.bobSecurityCheck": {
+          "type": "string",
+          "default": "auto",
+          "order": 4,
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Off in Everything mode, on otherwise.",
+            "Always on: Bob keeps asking about commands its AI check flags, such as deletions.",
+            "Always off: our rules decide every command, including ones on the allow list like rm."
+          ],
+          "markdownDescription": "Bob's **Command Security Verification** asks an AI model about each command and forces a prompt for risky ones (for example `rm`), even when they are allowed. Hooks cannot override that prompt, so destructive commands on your allow list only auto-approve when this check is off."
+        },
+        "bobAutoApprove.allowWritesOutsideWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "order": 5,
+          "description": "Let Bob edit files and run commands outside the workspace folder in Non-destructive and Everything modes. Reads outside the workspace are always allowed."
+        },
+        "bobAutoApprove.logActivity": {
+          "type": "boolean",
+          "default": true,
+          "order": 6,
+          "description": "Record every decision in ~/.bob-auto-approve/activity.log."
+        }
+      }
+    }
+  }
+}
